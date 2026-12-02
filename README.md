@@ -3,7 +3,7 @@
 A research engine that breaks stock returns into a few common drivers (factors),
 tests a new one of its own, and builds a risk-controlled portfolio each month.
 
-> **Status.** The engine runs on real prices and the official factor series, but SEC filings are not loaded yet, so market caps, value, profitability, investment, quality and sectors are pending; each section says what it could and could not use. Every result in this file is generated from `reports/summary.json`; none is typed by hand. Figures quoted from published work link to their source.
+> **Status.** <!--{{status_note}}-->The engine runs on real prices and the official factor series, but SEC filings are not loaded yet, so market caps, value, profitability, investment, quality and sectors are pending; each section says what it could and could not use. Every result in this file is generated from `reports/summary.json`; none is typed by hand. Figures quoted from published work link to their source.<!--/-->
 
 ## What this is, in plain English
 Most of a stock's daily move is not about the company. It is the whole market
@@ -15,33 +15,41 @@ its behavior and control the risk of a whole portfolio.
 ## Why this project is in my portfolio
 - Rebuilds the five [Fama-French factors][ff2015] plus [momentum][carhart1997]
   from public data and checks them against the official series from the
-  [Kenneth R. French Data Library][french]. Result: correlations of market 0.96 (2007-02 to 2026-09, 236 months), momentum 0.93 (2008-02 to 2026-09, 224 months), using equal-weighted stand-ins until SEC filings are loaded; size, value, profitability, investment not built yet.
+  [Kenneth R. French Data Library][french]. Result: <!--{{replication_result}}-->correlations of market 0.96 (2007-02 to 2026-09, 236 months), momentum 0.93 (2008-02 to 2026-09, 224 months), using equal-weighted stand-ins until SEC filings are loaded; size, value, profitability, investment not built yet<!--/-->.
 - Tests an original quality factor, built from gross profitability
   ([Novy-Marx 2013][novymarx2013]), low accruals ([Sloan 1996][sloan1996]) and
   steady earnings, with [Fama-MacBeth][fm1973] regressions and its alpha against
-  those six factors, using [Newey-West][nw1987] t-statistics. Result: not yet measured (needs SEC filings, which are not loaded yet).
-- Solves each month's portfolio (a median of 407 stocks) in 25.6 ms
-  (median, after a one-time 350 ms compile), with constraint
-  violations of at most 1.7e-07. Timings are wall-clock on one machine
+  those six factors, using [Newey-West][nw1987] t-statistics. Result: <!--{{quality_result}}-->not yet measured (needs SEC filings, which are not loaded yet)<!--/-->.
+- Solves each month's portfolio (a median of <!--{{n_stocks}}-->407<!--/--> stocks) in <!--{{solve_ms}}-->25.7<!--/--> ms
+  (median, after a one-time <!--{{first_solve_ms}}-->355<!--/--> ms compile), with constraint
+  violations of at most <!--{{max_violation}}-->1.7e-07<!--/-->. Timings are wall-clock on one machine
   and vary between runs.
 
-## Results at a glance (real S&P 500 data, walk-forward, after costs)
+## Results at a glance (<!--{{results_label}}-->real S&P 500 data, walk-forward, after costs<!--/-->)
+<!--{{results_note}}-->
 S&P 500 members from 2012-02 to 2026-09 (176 months out of sample), a median of 407 stocks with a full 60-month return history. Each month the risk model and the signal use only data up to that month (in live use the official factor series arrive with a short publication delay; see Limitations), and every dollar traded costs 10 bps. Expected returns use momentum only, because SEC filings are not loaded yet. Sector neutrality is off until SEC sector codes are loaded. Cap weight needs market caps from SEC filings, so it is not shown yet. Sharpe is measured over the one-month T-bill rate from the Kenneth French data library; turnover is the average monthly one-way turnover after the first month.
+<!--/-->
 
 | Portfolio | Annual return | Volatility | Sharpe | Max drawdown | Monthly turnover |
 |---|---|---|---|---|---|
-| Optimized | 13.3% | 15.2% | 0.79 | 20.0% | 18.4% |
-| Equal weight | 13.1% | 15.1% | 0.79 | 26.9% | 2.8% |
-| Cap weight | n/a | n/a | n/a | n/a | n/a |
+| Optimized | <!--{{opt_ret}}-->13.3%<!--/--> | <!--{{opt_vol}}-->15.2%<!--/--> | <!--{{opt_sharpe}}-->0.79<!--/--> | <!--{{opt_dd}}-->20.0%<!--/--> | <!--{{opt_to}}-->18.4%<!--/--> |
+| Equal weight | <!--{{ew_ret}}-->13.1%<!--/--> | <!--{{ew_vol}}-->15.1%<!--/--> | <!--{{ew_sharpe}}-->0.79<!--/--> | <!--{{ew_dd}}-->26.9%<!--/--> | <!--{{ew_to}}-->2.8%<!--/--> |
+| Cap weight | <!--{{cw_ret}}-->n/a<!--/--> | <!--{{cw_vol}}-->n/a<!--/--> | <!--{{cw_sharpe}}-->n/a<!--/--> | <!--{{cw_dd}}-->n/a<!--/--> | <!--{{cw_to}}-->n/a<!--/--> |
 
+<!--{{attribution_note}}-->
 Where the optimized portfolio's return came from (average monthly return times 12, so it adds up exactly; the table above compounds instead): cash rate +1.6%, market +7.9%, size -0.2%, value +0.3%, profitability 0.0%, investment +0.8%, momentum +0.2%, stock-specific residual +3.4%, trading costs -0.5%, total 13.7%.
+<!--/-->
 
 ## Does the risk model work?
+<!--{{risk_note}}-->
 Out of sample over 176 months (2012-02 to 2026-09, median 407 stocks), the factor model's bias statistic was 1.09 for the equal-weight portfolio, 1.07 for random long-only and 0.96 for random long-short portfolios (3 of 3 inside the 95% band of 0.89 to 1.11). The Ledoit-Wolf sample covariance scored 1.15, 1.12 and 0.99 (1 of 3 inside). A value above 1 means risk was underpredicted. The band is 1 ± √(2/T) with T the number of months: if returns were normal, the standard deviation of T standardized returns would have a standard error of about 1/√(2T), so 1 ± 1.96/√(2T) ≈ 1 ± √(2/T) covers 95%. Fat-tailed returns widen it.
+<!--/-->
 
+<!--{{figures}}-->
 ![Backtest: growth of $1 and return by source](reports/backtest.png)
 
 ![Risk model: predicted vs realized volatility](reports/risk_model.png)
+<!--/-->
 
 ## How it works
 1. Collect prices and company filings, each stamped with the day the public saw it.
@@ -66,14 +74,14 @@ Out of sample over 176 months (2012-02 to 2026-09, median 407 stocks), the facto
 
 | Optimization | Why it is easy to miss | Expected effect | Measured here | Where else it applies |
 | --- | --- | --- | --- | --- |
-| Factor-exposure risk | Passing the full N by N covariance to quad_form is the textbook form | Far fewer parameters; faster and better conditioned | 490 stocks, 6 factors: 120,295 covariance entries vs 3,451 model parameters. Solver time alone 203 ms (full covariance) vs 23 ms (factor form), 8.7x. Per month including setup 290 ms vs 26 ms (11.0x), but that gap also counts recompiling the full-covariance problem every month. Same weights to 8e-06 | Low-rank adaptation, matrix factorization |
-| Parametrized cvxpy problem | Rebuilding the problem each month is simpler to write | The compiled problem is reused (requires the covariance's square root so the problem stays DPP) | first solve 350 ms (includes compiling), then 26 ms median | Dispatch, scheduling, model predictive control |
-| Solver warm starts | Off by default and rarely mentioned | Fewer iterations for consecutive similar months | not measured: Clarabel reuses its workspace, not the previous solution | Re-planning loops and routing |
-| SEC bulk companyfacts export | A per-company API is common in tutorials | One download instead of hundreds of rate-limited calls | not measured yet | Bulk exports for CRM, SharePoint, or ticketing |
-| DuckDB ASOF JOIN | pandas merge_asof works on small data | Multi-threaded, out-of-core point-in-time joins | not measured | Telemetry joins and slowly changing dimensions |
-| Rank or winsorize signals | Raw values look more informative | One outlier cannot dominate a month | not measured | Feature scaling and score ensembles |
-| L1 turnover penalty | Costs are often added only after a backtest | Sparse trades; most positions stay unchanged | not an A/B test; optimized monthly turnover 18.4% | Change-minimizing updates and inventory rebalancing |
-| Covariance shrinkage and factor structure | Sample covariance is the default | Lower forecast error and a better-conditioned matrix | bias 1.07 (factor model) vs 1.12 (Ledoit-Wolf sample) on random long-only portfolios; 1 = calibrated | Anomaly detection and sensor networks |
+| Factor-exposure risk | Passing the full N by N covariance to quad_form is the textbook form | Far fewer parameters; faster and better conditioned | <!--{{eff_factor_risk}}-->490 stocks, 6 factors: 120,295 covariance entries vs 3,451 model parameters. Solver time alone 199 ms (full covariance) vs 23 ms (factor form), 8.7x. Per month including setup 282 ms vs 25 ms (11.2x), but that gap also counts recompiling the full-covariance problem every month. Same weights to 8e-06<!--/--> | Low-rank adaptation, matrix factorization |
+| Parametrized cvxpy problem | Rebuilding the problem each month is simpler to write | The compiled problem is reused (requires the covariance's square root so the problem stays DPP) | <!--{{eff_dpp}}-->first solve 355 ms (includes compiling), then 26 ms median<!--/--> | Dispatch, scheduling, model predictive control |
+| Solver warm starts | Off by default and rarely mentioned | Fewer iterations for consecutive similar months | <!--{{eff_warm}}-->not measured: Clarabel reuses its workspace, not the previous solution<!--/--> | Re-planning loops and routing |
+| SEC bulk companyfacts export | A per-company API is common in tutorials | One download instead of hundreds of rate-limited calls | <!--{{eff_bulk}}-->not measured yet<!--/--> | Bulk exports for CRM, SharePoint, or ticketing |
+| DuckDB ASOF JOIN | pandas merge_asof works on small data | Multi-threaded, out-of-core point-in-time joins | <!--{{eff_duckdb}}-->not measured<!--/--> | Telemetry joins and slowly changing dimensions |
+| Rank or winsorize signals | Raw values look more informative | One outlier cannot dominate a month | <!--{{eff_rank}}-->not measured<!--/--> | Feature scaling and score ensembles |
+| L1 turnover penalty | Costs are often added only after a backtest | Sparse trades; most positions stay unchanged | <!--{{eff_turnover}}-->not an A/B test; optimized monthly turnover 18.4%<!--/--> | Change-minimizing updates and inventory rebalancing |
+| Covariance shrinkage and factor structure | Sample covariance is the default | Lower forecast error and a better-conditioned matrix | <!--{{eff_shrinkage}}-->bias 1.07 (factor model) vs 1.12 (Ledoit-Wolf sample) on random long-only portfolios; 1 = calibrated<!--/--> | Anomaly detection and sensor networks |
 
 ## Glossary
 - **Factor:** a shared driver of returns, measured as the return of a long-short portfolio (for example, cheap stocks minus expensive ones).
@@ -97,9 +105,14 @@ export SEC_USER_AGENT="Your Name you@example.com"   # replace with your own cont
 export FACTOR_DATA_DIR=/path/outside/cloud/sync # optional; keeps large downloads out of synced folders
 uv sync
 make data      # downloads and builds everything (or: --steps universe,prices,french,...)
-make report    # re-runs the analysis on cached data and rewrites this README
+make report    # re-runs the analysis on cached data and refreshes the numbers in this README
 make test
 ```
+
+Every result in this README sits between a pair of hidden HTML comment markers
+that name the value (view the raw file to see them). `make report` replaces only
+what is between the markers, so the prose can be edited like any README while
+the numbers always come from `reports/summary.json`.
 
 ## Limitations
 Free data misses most delisted stocks, so early years lean toward survivors, and

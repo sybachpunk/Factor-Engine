@@ -4,7 +4,7 @@ import pytest
 
 from factors.config import ROOT, DataConfig, load_data_config
 from factors.report import efficiency_fields, live_backtest_fields, risk_fields
-from factors.report_template import render_readme
+from factors.report_template import MARKER, fill_readme, marked_keys
 
 BACKTEST = {
     "details": {"months": 176, "start": "2012-02", "end": "2026-09", "median_stocks": 407,
@@ -53,7 +53,8 @@ def test_efficiency_fields_only_claim_what_was_measured():
     assert all(v.startswith("not measured") for v in unmeasured.values())
 
 
-def test_readme_template_renders_without_real_data(tmp_path, monkeypatch):
+def test_readme_values_all_come_from_the_summary(tmp_path, monkeypatch):
+    """Every marked value in the real README.md can be filled, even with no data loaded."""
     spec = importlib.util.spec_from_file_location("run_all", ROOT / "scripts" / "run_all.py")
     run_all = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(run_all)
@@ -61,6 +62,17 @@ def test_readme_template_renders_without_real_data(tmp_path, monkeypatch):
     base = load_data_config()
     cfg = DataConfig(raw=base.raw, data_dir=base.data_dir, reports_dir=tmp_path / "reports")
     summary = run_all.build_summary(cfg, has_data=False)
-    readme = render_readme((ROOT / "README.template.md").read_text(encoding="utf-8"), summary)
-    assert "{{" not in readme
+    original = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert len(marked_keys(original)) >= 30
+    readme = fill_readme(original, summary)                  # raises if any value is missing
     assert "synthetic market" in readme and "No real data is loaded yet" in readme
+    # Prose outside the markers is untouched.
+    outside = lambda text: MARKER.sub("", text)
+    assert outside(readme) == outside(original)
+
+
+def test_block_markers_sit_on_their_own_lines():
+    """A line starting with '<!--' is raw HTML in Markdown, so block text must not share it."""
+    for line in (ROOT / "README.md").read_text(encoding="utf-8").splitlines():
+        if line.startswith("<!--{{"):
+            assert line.endswith("-->") and line.count("<!--") == 1, line

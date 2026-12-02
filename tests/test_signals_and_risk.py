@@ -4,7 +4,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from factors.report_template import render_readme
+from factors.report_template import fill_readme
 from factors.risk import estimate_exposures
 from factors.signals.quality import quality_score
 from factors.signals.transforms import (empirical_bayes_shrink, grouped_rank, grouped_winsorize,
@@ -75,11 +75,31 @@ def test_quality_needs_two_components_by_default():
     assert score.iloc[2] > score.iloc[0]        # more profitable and fewer accruals
 
 
-def test_render_readme_fills_placeholders_and_keeps_other_braces():
-    rendered = render_readme("a {{x}} b {not_a_key} {{ y }}", {"x": "1", "y": "2"})
-    assert rendered == "a 1 b {not_a_key} 2"
+README_SAMPLE = (
+    "Sharpe <!--{{sharpe}}-->0.10<!--/--> and {braces} stay. <!-- ordinary comment -->\n"
+    "<!--{{note}}-->\n"
+    "Old paragraph\nover two lines.\n"
+    "<!--/-->\n"
+)
 
 
-def test_render_readme_refuses_missing_values():
-    with pytest.raises(KeyError, match="missing"):
-        render_readme("{{present}} {{absent}}", {"present": "1"})
+def test_fill_readme_replaces_only_marked_values():
+    filled = fill_readme(README_SAMPLE, {"sharpe": "0.79", "note": "New *paragraph*."})
+    assert filled == (
+        "Sharpe <!--{{sharpe}}-->0.79<!--/--> and {braces} stay. <!-- ordinary comment -->\n"
+        "<!--{{note}}-->\n"
+        "New *paragraph*.\n"
+        "<!--/-->\n"
+    )
+
+
+def test_fill_readme_is_idempotent_and_handles_special_characters():
+    summary = {"sharpe": "0.79", "note": r"Cost \1 and $5 ± √2"}
+    once = fill_readme(README_SAMPLE, summary)
+    assert fill_readme(once, summary) == once
+    assert r"Cost \1 and $5 ± √2" in once
+
+
+def test_fill_readme_refuses_missing_values():
+    with pytest.raises(KeyError, match="missing: note"):
+        fill_readme(README_SAMPLE, {"sharpe": "1"})

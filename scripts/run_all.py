@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build data (--data) and regenerate every report plus README.md (--report).
+"""Build data (--data) and regenerate every report plus the numbers in README.md (--report).
 
---report re-runs the analysis steps on whatever data is cached, then fills the
-README from reports/summary.json. Without real data it falls back to a
+--report re-runs the analysis steps on whatever data is cached, writes
+reports/summary.json, and refreshes each marked value in README.md in place
+(see factors.report_template). Without real data it falls back to a
 walk-forward simulated market. Every number is computed, never typed.
 """
 import argparse
@@ -20,7 +21,7 @@ from factors.performance import performance_stats
 from factors.report import (_read_json, efficiency_fields, figures_markdown, live_backtest_fields,
                             replication_summary, risk_fields, write_summary)
 from factors.research import quality_sentence
-from factors.report_template import render_readme
+from factors.report_template import fill_readme
 from factors.risk import estimate_exposures, shrunk_factor_covariance
 from factors.signals.transforms import empirical_bayes_shrink
 
@@ -145,8 +146,9 @@ def main() -> int:
             build_data(cfg, steps=ANALYSIS_STEPS)
         summary = build_summary(cfg, has_data)
         write_summary(ROOT / "reports" / "summary.json", summary)
-        template = (ROOT / "README.template.md").read_text(encoding="utf-8")
-        (ROOT / "README.md").write_text(render_readme(template, summary), encoding="utf-8")
+        readme = ROOT / "README.md"
+        readme.write_text(fill_readme(readme.read_text(encoding="utf-8"), summary),
+                          encoding="utf-8", newline="\n")
         print(json.dumps(summary, indent=2))
     return 0
 
