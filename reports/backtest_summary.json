@@ -10,8 +10,8 @@
     "sector_neutral": false,
     "n_sectors": 0,
     "missing_next_returns": 0,
-    "first_solve_ms": 355.0422000007529,
-    "median_solve_ms": 25.743600002897438,
+    "first_solve_ms": 307.23500000021886,
+    "median_solve_ms": 22.22260000053211,
     "max_violation": 1.6923816503755518e-07
   },
   "portfolios": {
@@ -20,7 +20,7 @@
       "volatility": 0.15237016324406638,
       "sharpe": 0.7932407366868549,
       "max_drawdown": 0.200449137620354,
-      "turnover": 0.1842610477629415,
+      "turnover": 0.18426104776294153,
       "months": 176
     },
     "ew": {
@@ -41,7 +41,7 @@
     "cma": 0.008218425053673699,
     "mom": 0.0020824351428564334,
     "residual": 0.034465794729630475,
-    "cost": -0.004506229547625597,
+    "cost": -0.004506229547625599,
     "total": 0.136998038612818
   },
   "risk_form_benchmark": {
@@ -49,13 +49,13 @@
     "n_factors": 6,
     "covariance_entries": 120295,
     "factor_parameters": 3451,
-    "textbook_ms": 282.46730000319076,
-    "factor_first_ms": 441.01279999813414,
-    "factor_steady_ms": 25.313600001027226,
-    "speedup": 11.158717052956838,
-    "textbook_solver_ms": 198.8279,
-    "factor_solver_ms": 22.7405,
-    "solver_speedup": 8.74333897671555,
+    "textbook_ms": 264.5241000027454,
+    "factor_first_ms": 305.9672999988834,
+    "factor_steady_ms": 17.20634999946924,
+    "speedup": 15.373632409599079,
+    "textbook_solver_ms": 183.3425,
+    "factor_solver_ms": 14.8464,
+    "solver_speedup": 12.349290063584439,
     "max_weight_difference": 8.067512041947528e-06
   }
 }

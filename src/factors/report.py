@@ -46,30 +46,30 @@ def live_backtest_fields(backtest: dict, window: int, cost_bps: float) -> dict:
                                      ("turnover", "to", "{:.1%}")):
             fields[f"{prefix}_{field_name}"] = fmt.format(stats[key]) if stats else "n/a"
     momentum_only = details["signals_used"] == ["momentum"]
-    notes = [
-        f"S&P 500 members from {details['start']} to {details['end']} ({details['months']} months "
-        f"out of sample), a median of {details['median_stocks']} stocks with a full {window}-month "
-        "return history. Each month the risk model and the signal use only data up to that month "
-        "(in live use the official factor series arrive with a short publication delay; see "
-        f"Limitations), and every dollar traded costs {cost_bps:.0f} bps.",
-        f"Expected returns use {_signal_text(details['signals_used'])}"
-        + (" only, because SEC filings are not loaded yet." if momentum_only else "."),
-        ("Positions are sector neutral to the equal-weight portfolio."
-         if details["sector_neutral"] else "Sector neutrality is off until SEC sector codes are loaded."),
-    ]
+    pending = []
+    if momentum_only:
+        pending.append("a signal beyond momentum")
+    if not details["sector_neutral"]:
+        pending.append("sector neutrality")
     if "cw" not in portfolios:
-        notes.append("Cap weight needs market caps from SEC filings, so it is not shown yet.")
-    notes.append("Sharpe is measured over the one-month T-bill rate from the Kenneth French data "
-                 "library; turnover is the average monthly one-way turnover after the first month.")
+        pending.append("the cap-weight benchmark")
+    notes = [
+        f"S&P 500 members, {details['start']} to {details['end']} ({details['months']} months out "
+        f"of sample, median {details['median_stocks']} stocks with {window} months of history). "
+        f"Risk model and signal are re-estimated monthly from past data only; every dollar traded "
+        f"costs {cost_bps:.0f} bps. Signal: {_signal_text(details['signals_used'])}.",
+    ]
+    if pending:
+        notes.append(f"Waiting on SEC filings: {', '.join(pending)}.")
+    notes.append("Sharpe is over the one-month T-bill; turnover is monthly one-way.")
     fields["results_note"] = " ".join(notes)
 
     parts = backtest["attribution_annual"]
     ordered = [k for k in ATTRIBUTION_NAMES if k in parts]
     pieces = ", ".join(f"{ATTRIBUTION_NAMES[k]} {_signed_pct(parts[k])}" for k in ordered)
     fields["attribution_note"] = (
-        f"Where the optimized portfolio's return came from (average monthly return times 12, "
-        f"so it adds up exactly; the table above compounds instead): {pieces}, "
-        f"total {parts['total']:.1%}.")
+        f"Optimized return by source (monthly average × 12, so it sums exactly; the table "
+        f"compounds): {pieces}; total {parts['total']:.1%}.")
     return fields
 
 
@@ -86,44 +86,42 @@ def risk_fields(risk: dict | None) -> dict:
 
     factor, factor_in = trio("factor")
     sample, sample_in = trio("ledoit_wolf")
+    trio_text = lambda v: " / ".join(f"{x:.2f}" for x in v)
     return {"risk_note": (
-        f"Out of sample over {risk['risk_months']} months ({risk['risk_start']} to {risk['risk_end']}, "
-        f"median {risk['median_stocks']} stocks), the factor model's bias statistic was "
-        f"{factor[0]:.2f} for the equal-weight portfolio, {factor[1]:.2f} for random long-only and "
-        f"{factor[2]:.2f} for random long-short portfolios ({factor_in} of 3 inside the 95% band of "
-        f"{band[0]:.2f} to {band[1]:.2f}). The Ledoit-Wolf sample covariance scored {sample[0]:.2f}, "
-        f"{sample[1]:.2f} and {sample[2]:.2f} ({sample_in} of 3 inside). A value above 1 means risk "
-        "was underpredicted. The band is 1 ± √(2/T) with T the number of months: if returns were "
-        "normal, the standard deviation of T standardized returns would have a standard error of "
-        "about 1/√(2T), so 1 ± 1.96/√(2T) ≈ 1 ± √(2/T) covers 95%. Fat-tailed returns widen it.")}
+        f"Bias statistic out of sample, {risk['risk_months']} months ({risk['risk_start']} to "
+        f"{risk['risk_end']}), for equal-weight / random long-only / random long-short portfolios: "
+        f"factor model {trio_text(factor)} ({factor_in} of 3 inside the 95% band), Ledoit-Wolf sample "
+        f"covariance {trio_text(sample)} ({sample_in} of 3 inside). 1 means calibrated and above 1 "
+        f"means risk was underpredicted. The band, {band[0]:.2f} to {band[1]:.2f}, is 1 ± √(2/T): "
+        "the 95% range for normal returns, since the standard deviation of T standardized returns "
+        "has a standard error of about 1/√(2T). Fat tails widen it.")}
 
 
 def efficiency_fields(backtest: dict | None, risk: dict | None) -> dict:
     fields = {key: NOT_MEASURED_YET for key in
               ("eff_factor_risk", "eff_dpp", "eff_shrinkage", "eff_turnover")}
-    fields.update(eff_warm="not measured: Clarabel reuses its workspace, not the previous solution",
+    fields.update(eff_warm="not measured; Clarabel reuses its workspace, not the last solution",
                   eff_bulk=NOT_MEASURED_YET, eff_duckdb="not measured", eff_rank="not measured")
     if backtest and "risk_form_benchmark" in backtest:
         b = backtest["risk_form_benchmark"]
         fields["eff_factor_risk"] = (
             f"{b['n_stocks']} stocks, {b['n_factors']} factors: {b['covariance_entries']:,} covariance "
-            f"entries vs {b['factor_parameters']:,} model parameters. Solver time alone "
-            f"{b['textbook_solver_ms']:.0f} ms (full covariance) vs {b['factor_solver_ms']:.0f} ms "
-            f"(factor form), {b['solver_speedup']:.1f}x. Per month including setup "
-            f"{b['textbook_ms']:.0f} ms vs {b['factor_steady_ms']:.0f} ms ({b['speedup']:.1f}x), but "
-            "that gap also counts recompiling the full-covariance problem every month. "
-            f"Same weights to {b['max_weight_difference']:.0e}")
+            f"entries vs {b['factor_parameters']:,} parameters. Solver alone "
+            f"{b['textbook_solver_ms']:.0f} vs {b['factor_solver_ms']:.0f} ms "
+            f"({b['solver_speedup']:.1f}x); per month with setup {b['textbook_ms']:.0f} vs "
+            f"{b['factor_steady_ms']:.0f} ms ({b['speedup']:.1f}x, which also counts recompiling "
+            f"the full form). Same weights to {b['max_weight_difference']:.0e}")
     if backtest:
         d = backtest["details"]
-        fields["eff_dpp"] = (f"first solve {d['first_solve_ms']:.0f} ms (includes compiling), "
+        fields["eff_dpp"] = (f"first solve {d['first_solve_ms']:.0f} ms (compiles), "
                              f"then {d['median_solve_ms']:.0f} ms median")
-        fields["eff_turnover"] = (f"not an A/B test; optimized monthly turnover "
-                                  f"{backtest['portfolios']['opt']['turnover']:.1%}")
+        fields["eff_turnover"] = (f"no A/B test; optimized turnover "
+                                  f"{backtest['portfolios']['opt']['turnover']:.1%} a month")
     if risk:
         fields["eff_shrinkage"] = (
             f"bias {risk['bias_factor_random_long_only']:.2f} (factor model) vs "
-            f"{risk['bias_ledoit_wolf_random_long_only']:.2f} (Ledoit-Wolf sample) on random "
-            "long-only portfolios; 1 = calibrated")
+            f"{risk['bias_ledoit_wolf_random_long_only']:.2f} (sample) on random long-only "
+            "portfolios; 1 = calibrated")
     return fields
 
 

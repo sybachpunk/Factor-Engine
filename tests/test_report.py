@@ -28,8 +28,9 @@ RISK = {"risk_months": 176, "risk_start": "2012-02", "risk_end": "2026-09", "med
 def test_live_fields_disclose_what_is_missing():
     fields = live_backtest_fields(BACKTEST, window=60, cost_bps=10)
     assert fields["cw_ret"] == "n/a" and fields["opt_sharpe"] == "0.79"
-    assert "momentum only, because SEC filings are not loaded yet" in fields["results_note"]
-    assert "Cap weight needs market caps" in fields["results_note"]
+    assert "Signal: momentum." in fields["results_note"]
+    assert ("Waiting on SEC filings: a signal beyond momentum, sector neutrality, "
+            "the cap-weight benchmark.") in fields["results_note"]
     assert "10 bps" in fields["results_note"]
     assert "market +7.9%" in fields["attribution_note"]
     assert "profitability 0.0%" in fields["attribution_note"]      # never "-0.0%"
@@ -37,8 +38,9 @@ def test_live_fields_disclose_what_is_missing():
 
 def test_risk_fields_count_band_hits():
     note = risk_fields(RISK)["risk_note"]
-    assert "(3 of 3 inside the 95% band of 0.89 to 1.11)" in note
-    assert "(1 of 3 inside)" in note
+    assert "factor model 1.09 / 1.07 / 0.96 (3 of 3 inside the 95% band)" in note
+    assert "Ledoit-Wolf sample covariance 1.15 / 1.12 / 0.99 (1 of 3 inside)" in note
+    assert "The band, 0.89 to 1.11," in note
     assert "not measured" in risk_fields(None)["risk_note"]
 
 
@@ -46,7 +48,7 @@ def test_efficiency_fields_only_claim_what_was_measured():
     measured = efficiency_fields(BACKTEST, RISK)
     assert "120,295" in measured["eff_factor_risk"]
     # The solver-only speedup is reported separately from the one that includes recompiling.
-    assert "Solver time alone 60 ms (full covariance) vs 15 ms (factor form), 4.0x" in measured["eff_factor_risk"]
+    assert "Solver alone 60 vs 15 ms (4.0x)" in measured["eff_factor_risk"]
     assert "also counts recompiling" in measured["eff_factor_risk"]
     assert measured["eff_bulk"] == "not measured yet"
     unmeasured = efficiency_fields(None, None)
@@ -72,7 +74,9 @@ def test_readme_values_all_come_from_the_summary(tmp_path, monkeypatch):
 
 
 def test_block_markers_sit_on_their_own_lines():
-    """A line starting with '<!--' is raw HTML in Markdown, so block text must not share it."""
+    """A line starting with '<!--' (even indented) is raw HTML in Markdown and can cut a
+    paragraph or list item short, so any marker that opens a line must be alone on it."""
     for line in (ROOT / "README.md").read_text(encoding="utf-8").splitlines():
-        if line.startswith("<!--{{"):
-            assert line.endswith("-->") and line.count("<!--") == 1, line
+        stripped = line.strip()
+        if stripped.startswith("<!--"):
+            assert stripped.endswith("-->") and stripped.count("<!--") == 1, line

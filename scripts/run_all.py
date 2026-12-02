@@ -160,26 +160,23 @@ def build_summary(cfg, has_data: bool) -> dict:
     summary.update(
         results_label="synthetic market, walk-forward, after costs",
         results_note=(
-            f"Simulated market: {summary['n_stocks']} stocks driven by six factors plus a small "
-            "persistent stock-specific alpha. Each month the engine re-estimates exposures, risk "
-            f"and alpha from the previous {summary['warmup_months']} months only, then trades. "
-            f"Figures cover {summary['oos_months']} out-of-sample months with {summary['cost_bps']} "
-            "bps costs on every dollar traded. Sharpe assumes a zero risk-free rate. Turnover is "
-            "the average monthly one-way turnover after the initial build."),
+            f"Simulated market: {summary['n_stocks']} stocks, six factors and a small persistent "
+            f"stock alpha. Exposures, risk and alpha are re-estimated monthly from the previous "
+            f"{summary['warmup_months']} months; {summary['oos_months']} months out of sample, "
+            f"{summary['cost_bps']} bps per dollar traded. Sharpe assumes a zero risk-free rate; "
+            "turnover is monthly one-way."),
         attribution_note="Return attribution appears once the real-data backtest has run.",
     )
     sec_loaded = (cfg.data_dir / "edgar" / "facts.parquet").exists()
     summary["status_note"] = (
-        "Everything below is computed from real data and written by `make report`."
+        "Computed from real data, including SEC filings."
         if sec_loaded else
-        ("The engine runs on real prices and the official factor series, but SEC filings are "
-         "not loaded yet, so market caps, value, profitability, investment, quality and sectors "
-         "are pending; each section says what it could and could not use."
+        ("Computed from real prices and the official factor series. SEC filings are not loaded, "
+         "so market caps, value, profitability, investment, quality and sectors are pending."
          if has_data else
          "No real data is loaded yet, so results come from a simulated market."))
-    summary["status_note"] += (" Every result in this file is generated from `reports/summary.json`; "
-                               "none is typed by hand. Figures quoted from published work link to "
-                               "their source.")
+    summary["status_note"] += (" Every result is written by `make report`, never by hand; quoted "
+                               "figures link to their source.")
 
     replication_csv = reports / "factor_replication.csv"
     if replication_csv.exists():
