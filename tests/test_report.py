@@ -12,11 +12,12 @@ BACKTEST = {
                 "median_solve_ms": 24.6, "max_violation": 1.7e-7},
     "portfolios": {name: {"annual_return": 0.13, "volatility": 0.15, "sharpe": 0.79,
                           "max_drawdown": 0.2, "turnover": 0.18} for name in ("opt", "ew")},
-    "attribution_annual": {"rf": 0.016, "mkt_rf": 0.079, "residual": 0.034, "cost": -0.004,
-                           "total": 0.125},
+    "attribution_annual": {"rf": 0.016, "mkt_rf": 0.079, "rmw": -0.00004, "residual": 0.034,
+                           "cost": -0.004, "total": 0.125},
     "risk_form_benchmark": {"n_stocks": 490, "n_factors": 6, "covariance_entries": 120295,
                             "factor_parameters": 3451, "textbook_ms": 273.0, "factor_steady_ms": 20.0,
-                            "speedup": 13.6, "max_weight_difference": 8.1e-6},
+                            "speedup": 13.6, "textbook_solver_ms": 60.0, "factor_solver_ms": 15.0,
+                            "solver_speedup": 4.0, "max_weight_difference": 8.1e-6},
 }
 RISK = {"risk_months": 176, "risk_start": "2012-02", "risk_end": "2026-09", "median_stocks": 407,
         **{f"bias_{m}_{k}": v for m, values in
@@ -31,6 +32,7 @@ def test_live_fields_disclose_what_is_missing():
     assert "Cap weight needs market caps" in fields["results_note"]
     assert "10 bps" in fields["results_note"]
     assert "market +7.9%" in fields["attribution_note"]
+    assert "profitability 0.0%" in fields["attribution_note"]      # never "-0.0%"
 
 
 def test_risk_fields_count_band_hits():
@@ -42,7 +44,10 @@ def test_risk_fields_count_band_hits():
 
 def test_efficiency_fields_only_claim_what_was_measured():
     measured = efficiency_fields(BACKTEST, RISK)
-    assert "13.6x" in measured["eff_factor_risk"] and "120,295" in measured["eff_factor_risk"]
+    assert "120,295" in measured["eff_factor_risk"]
+    # The solver-only speedup is reported separately from the one that includes recompiling.
+    assert "Solver time alone 60 ms (full covariance) vs 15 ms (factor form), 4.0x" in measured["eff_factor_risk"]
+    assert "also counts recompiling" in measured["eff_factor_risk"]
     assert measured["eff_bulk"] == "not measured yet"
     unmeasured = efficiency_fields(None, None)
     assert all(v.startswith("not measured") for v in unmeasured.values())

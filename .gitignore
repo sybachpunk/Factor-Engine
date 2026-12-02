@@ -11,7 +11,7 @@ dist/
 .hypothesis/
 *.prof
 
-# Downloaded data (over 1 GB once SEC filings are loaded) and partial downloads.
+# Downloaded data (large once SEC filings are loaded) and partial downloads.
 # Anchored to the repo root: an unanchored "data/" would also hide src/factors/data/.
 /data/
 *.part

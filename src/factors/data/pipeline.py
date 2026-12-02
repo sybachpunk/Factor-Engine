@@ -77,7 +77,7 @@ def build_edgar(cfg: DataConfig, sources: Sources, tickers: set[str], log) -> pd
     if settings["source"] == "bulk":
         zip_path = cfg.data_dir / "edgar" / "companyfacts.zip"
         if not zip_path.exists():
-            log("edgar: downloading bulk companyfacts.zip (over 1 GB; one request)")
+            log("edgar: downloading bulk companyfacts.zip (every XBRL filer; one request)")
             client.download(settings["bulk_url"], zip_path)
         facts, missing = edgar.extract_from_bulk_zip(zip_path, ciks, settings["tags"], settings["forms"])
     else:

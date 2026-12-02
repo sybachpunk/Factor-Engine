@@ -175,7 +175,9 @@ def build_summary(cfg, has_data: bool) -> dict:
          "are pending; each section says what it could and could not use."
          if has_data else
          "No real data is loaded yet, so results come from a simulated market."))
-    summary["status_note"] += " Every number in this file comes from `reports/summary.json`; none is typed by hand."
+    summary["status_note"] += (" Every result in this file is generated from `reports/summary.json`; "
+                               "none is typed by hand. Figures quoted from published work link to "
+                               "their source.")
 
     replication_csv = reports / "factor_replication.csv"
     if replication_csv.exists():

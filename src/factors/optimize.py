@@ -153,7 +153,7 @@ def benchmark_risk_forms(expected, exposures, factor_cov, specific_variance, rep
     covariance = exposures @ factor_cov @ exposures.T + np.diag(specific_variance)
     covariance = (covariance + covariance.T) / 2
 
-    textbook_ms, textbook_w = [], None
+    textbook_ms, textbook_solver_ms, textbook_w = [], [], None
     for _ in range(repeats):
         start = time.perf_counter()
         w = cp.Variable(n)
@@ -162,23 +162,33 @@ def benchmark_risk_forms(expected, exposures, factor_cov, specific_variance, rep
             [cp.sum(w) == 1, cp.norm1(w) <= gross_cap, cp.abs(w) <= position_cap])
         problem.solve(solver=cp.CLARABEL)
         textbook_ms.append((time.perf_counter() - start) * 1000)
+        textbook_solver_ms.append(problem.solver_stats.solve_time * 1000)
         textbook_w = w.value
 
     optimizer = MonthlyOptimizer(n, k, lambda_risk=lambda_risk, lambda_turnover=0.0,
                                  position_cap=position_cap, gross_cap=gross_cap)
-    factor_ms, factor_w = [], None
+    factor_ms, factor_solver_ms, factor_w = [], [], None
     for _ in range(repeats):
         result = optimizer.solve(expected, exposures, factor_cov, specific_variance, np.zeros(n))
         factor_ms.append(result.elapsed_ms)
+        factor_solver_ms.append(result.solver_ms)
         factor_w = result.weights
     steady = float(np.median(factor_ms[1:])) if repeats > 1 else factor_ms[0]
+    textbook_solver = float(np.median(textbook_solver_ms))
+    factor_solver = float(np.median(factor_solver_ms))
     return {
         "n_stocks": n, "n_factors": k,
         "covariance_entries": n * (n + 1) // 2,
         "factor_parameters": n * k + k * (k + 1) // 2 + n,
+        # Wall time per month. The textbook form is rebuilt each month, so its
+        # time includes cvxpy compilation; the factor form is compiled once.
         "textbook_ms": float(np.median(textbook_ms)),
         "factor_first_ms": factor_ms[0],
         "factor_steady_ms": steady,
         "speedup": float(np.median(textbook_ms)) / steady,
+        # Solver time only: isolates the effect of the risk representation.
+        "textbook_solver_ms": textbook_solver,
+        "factor_solver_ms": factor_solver,
+        "solver_speedup": textbook_solver / factor_solver,
         "max_weight_difference": float(np.max(np.abs(textbook_w - factor_w))),
     }

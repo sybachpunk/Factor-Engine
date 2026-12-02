@@ -17,6 +17,12 @@ def _read_json(path: Path) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
+def _signed_pct(value: float) -> str:
+    """'+1.6%' / '-0.2%', and a plain '0.0%' when it rounds to zero (never '-0.0%')."""
+    text = f"{value:+.1%}"
+    return "0.0%" if text in ("+0.0%", "-0.0%") else text
+
+
 def _signal_text(signals: list[str]) -> str:
     names = [s.replace("_", " ") for s in signals]
     return ", ".join(names) if names else "no signal (risk control only)"
@@ -43,8 +49,9 @@ def live_backtest_fields(backtest: dict, window: int, cost_bps: float) -> dict:
     notes = [
         f"S&P 500 members from {details['start']} to {details['end']} ({details['months']} months "
         f"out of sample), a median of {details['median_stocks']} stocks with a full {window}-month "
-        "return history. Each month the risk model and the signal use only data available that "
-        f"month, and every dollar traded costs {cost_bps:.0f} bps.",
+        "return history. Each month the risk model and the signal use only data up to that month "
+        "(in live use the official factor series arrive with a short publication delay; see "
+        f"Limitations), and every dollar traded costs {cost_bps:.0f} bps.",
         f"Expected returns use {_signal_text(details['signals_used'])}"
         + (" only, because SEC filings are not loaded yet." if momentum_only else "."),
         ("Positions are sector neutral to the equal-weight portfolio."
@@ -52,13 +59,13 @@ def live_backtest_fields(backtest: dict, window: int, cost_bps: float) -> dict:
     ]
     if "cw" not in portfolios:
         notes.append("Cap weight needs market caps from SEC filings, so it is not shown yet.")
-    notes.append("Sharpe is measured over the T-bill rate; turnover is the average monthly one-way "
-                 "turnover after the first month.")
+    notes.append("Sharpe is measured over the one-month T-bill rate from the Kenneth French data "
+                 "library; turnover is the average monthly one-way turnover after the first month.")
     fields["results_note"] = " ".join(notes)
 
     parts = backtest["attribution_annual"]
     ordered = [k for k in ATTRIBUTION_NAMES if k in parts]
-    pieces = ", ".join(f"{ATTRIBUTION_NAMES[k]} {parts[k]:+.1%}" for k in ordered)
+    pieces = ", ".join(f"{ATTRIBUTION_NAMES[k]} {_signed_pct(parts[k])}" for k in ordered)
     fields["attribution_note"] = (
         f"Where the optimized portfolio's return came from (average monthly return times 12, "
         f"so it adds up exactly; the table above compounds instead): {pieces}, "
@@ -86,7 +93,9 @@ def risk_fields(risk: dict | None) -> dict:
         f"{factor[2]:.2f} for random long-short portfolios ({factor_in} of 3 inside the 95% band of "
         f"{band[0]:.2f} to {band[1]:.2f}). The Ledoit-Wolf sample covariance scored {sample[0]:.2f}, "
         f"{sample[1]:.2f} and {sample[2]:.2f} ({sample_in} of 3 inside). A value above 1 means risk "
-        "was underpredicted.")}
+        "was underpredicted. The band is 1 ± √(2/T) with T the number of months: if returns were "
+        "normal, the standard deviation of T standardized returns would have a standard error of "
+        "about 1/√(2T), so 1 ± 1.96/√(2T) ≈ 1 ± √(2/T) covers 95%. Fat-tailed returns widen it.")}
 
 
 def efficiency_fields(backtest: dict | None, risk: dict | None) -> dict:
@@ -98,9 +107,12 @@ def efficiency_fields(backtest: dict | None, risk: dict | None) -> dict:
         b = backtest["risk_form_benchmark"]
         fields["eff_factor_risk"] = (
             f"{b['n_stocks']} stocks, {b['n_factors']} factors: {b['covariance_entries']:,} covariance "
-            f"entries vs {b['factor_parameters']:,} parameters; {b['textbook_ms']:.0f} ms vs "
-            f"{b['factor_steady_ms']:.0f} ms per solve ({b['speedup']:.1f}x), same weights to "
-            f"{b['max_weight_difference']:.0e}")
+            f"entries vs {b['factor_parameters']:,} model parameters. Solver time alone "
+            f"{b['textbook_solver_ms']:.0f} ms (full covariance) vs {b['factor_solver_ms']:.0f} ms "
+            f"(factor form), {b['solver_speedup']:.1f}x. Per month including setup "
+            f"{b['textbook_ms']:.0f} ms vs {b['factor_steady_ms']:.0f} ms ({b['speedup']:.1f}x), but "
+            "that gap also counts recompiling the full-covariance problem every month. "
+            f"Same weights to {b['max_weight_difference']:.0e}")
     if backtest:
         d = backtest["details"]
         fields["eff_dpp"] = (f"first solve {d['first_solve_ms']:.0f} ms (includes compiling), "
@@ -137,8 +149,10 @@ def replication_summary(table: pd.DataFrame) -> dict:
     if built.empty:
         summary["replication_result"] = "not yet measured (needs the live data loaders)"
         return summary
-    parts = ", ".join(f"{FACTOR_NAMES[row.factor]} {row.correlation:.2f}" for row in built.itertuples())
-    sentence = f"correlations of {parts} ({built['start'].min()} to {built['end'].max()})"
+    parts = ", ".join(f"{FACTOR_NAMES[row.factor]} {row.correlation:.2f} "
+                      f"({row.start} to {row.end}, {int(row.months)} months)"
+                      for row in built.itertuples())
+    sentence = f"correlations of {parts}"
     if built["method"].str.contains("stand-in").any():
         sentence += ", using equal-weighted stand-ins until SEC filings are loaded"
     missing = [FACTOR_NAMES[f] for f in table["factor"] if f not in set(built["factor"])]

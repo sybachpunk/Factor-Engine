@@ -114,9 +114,11 @@ def test_replication_summary_sentence_is_computed_and_honest():
     })
     summary = replication_summary(table)
     assert summary["corr_mkt_rf"] == "0.98" and "corr_smb" not in summary
+    # Each factor carries its own sample period; momentum starts later than the market.
     assert summary["replication_result"] == (
-        "correlations of market 0.98, momentum 0.85 (2008-02 to 2026-09), using equal-weighted "
-        "stand-ins until SEC filings are loaded; size not built yet")
+        "correlations of market 0.98 (2008-02 to 2026-09, 200 months), momentum 0.85 "
+        "(2009-01 to 2026-09, 190 months), using equal-weighted stand-ins until SEC filings "
+        "are loaded; size not built yet")
 
 
 def test_replication_table_uses_overlap_only():

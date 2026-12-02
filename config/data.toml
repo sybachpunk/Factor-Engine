@@ -1,6 +1,6 @@
 # Data-layer settings. Paths are relative to the repo root unless absolute.
 # Set FACTOR_DATA_DIR to keep downloads out of cloud-synced folders: the SEC
-# bulk companyfacts file alone is over a gigabyte.
+# bulk companyfacts file covers every XBRL filer and is large.
 
 [paths]
 data_dir = "data"
