@@ -1,0 +1,7 @@
+factor,months,start,end,correlation,ours_mean_annual,official_mean_annual,ours_vol_annual,official_vol_annual,tracking_error_annual,method
+mkt_rf,236,2007-02,2026-09,0.9574,0.1025,0.1023,0.1743,0.1589,0.0510,equal-weighted stand-in (no market caps yet)
+smb,0,,,,,,,,,not built (needs market caps and fundamentals)
+hml,0,,,,,,,,,not built (needs market caps and fundamentals)
+rmw,0,,,,,,,,,not built (needs market caps and fundamentals)
+cma,0,,,,,,,,,not built (needs market caps and fundamentals)
+mom,224,2008-02,2026-09,0.9318,-0.0231,0.0104,0.1651,0.1617,0.0604,equal-weighted 1x3 stand-in (no market caps yet)

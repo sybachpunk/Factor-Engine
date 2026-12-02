@@ -1,0 +1,58 @@
+{
+  "details": {
+    "months": 176,
+    "start": "2012-02",
+    "end": "2026-09",
+    "median_stocks": 407,
+    "signals_used": [
+      "momentum"
+    ],
+    "sector_neutral": false,
+    "n_sectors": 0,
+    "missing_next_returns": 0,
+    "first_solve_ms": 306.5158000026713,
+    "median_solve_ms": 22.748799998225877,
+    "max_violation": 1.6923816503755518e-07
+  },
+  "portfolios": {
+    "opt": {
+      "annual_return": 0.13308796829097114,
+      "volatility": 0.15237016324406638,
+      "sharpe": 0.7932407366868549,
+      "max_drawdown": 0.200449137620354,
+      "turnover": 0.1842610477629415,
+      "months": 176
+    },
+    "ew": {
+      "annual_return": 0.13084544196394887,
+      "volatility": 0.15068394348867653,
+      "sharpe": 0.7886455008154906,
+      "max_drawdown": 0.268610474715299,
+      "turnover": 0.02803835150243218,
+      "months": 176
+    }
+  },
+  "attribution_annual": {
+    "rf": 0.01613181807199847,
+    "mkt_rf": 0.07902681596828687,
+    "smb": -0.0016679551726344847,
+    "hml": 0.0032624977282894978,
+    "rmw": -1.556336165733043e-05,
+    "cma": 0.008218425053673699,
+    "mom": 0.0020824351428564334,
+    "residual": 0.034465794729630475,
+    "cost": -0.004506229547625598,
+    "total": 0.136998038612818
+  },
+  "risk_form_benchmark": {
+    "n_stocks": 490,
+    "n_factors": 6,
+    "covariance_entries": 120295,
+    "factor_parameters": 3451,
+    "textbook_ms": 270.23409999674186,
+    "factor_first_ms": 305.13219999920693,
+    "factor_steady_ms": 17.467100000430946,
+    "speedup": 15.471034114997606,
+    "max_weight_difference": 8.067512041947528e-06
+  }
+}

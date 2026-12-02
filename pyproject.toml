@@ -1,0 +1,39 @@
+[project]
+name = "factor-engine"
+version = "0.1.0"
+description = "Point-in-time factor research and monthly portfolio construction"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+  "pandas>=2.2",
+  "numpy>=2.0",
+  "scikit-learn>=1.5",
+  "statsmodels>=0.14",
+  "cvxpy==1.6.7",
+  "clarabel>=0.9",
+  "osqp>=1.0",
+  "pyarrow>=17",
+  "duckdb>=1.1",
+  "matplotlib>=3.9",
+  "yfinance>=0.2",
+  "requests>=2.32",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "hypothesis>=6.112",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"

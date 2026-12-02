@@ -1,0 +1,50 @@
+# Coarse sectors from 4-digit SIC codes (SEC submissions "sic" field).
+# Rules are checked in order and the first matching range wins, so narrow
+# ranges come before the broad ones they sit inside. This is a SIC-based
+# approximation for sector-neutral constraints, not GICS. Edit freely.
+
+rules = [
+  # Health care (drugs sit inside chemicals, so they come first)
+  { sector = "Health Care", low = 2830, high = 2836 },
+  { sector = "Health Care", low = 3840, high = 3851 },
+  { sector = "Health Care", low = 8000, high = 8099 },
+  # Technology
+  { sector = "Technology", low = 3570, high = 3579 },
+  { sector = "Technology", low = 3600, high = 3699 },
+  { sector = "Technology", low = 3810, high = 3829 },
+  { sector = "Technology", low = 7370, high = 7379 },
+  # Energy
+  { sector = "Energy", low = 1300, high = 1399 },
+  { sector = "Energy", low = 2900, high = 2999 },
+  # Consumer (autos sit inside transportation equipment)
+  { sector = "Consumer", low = 3711, high = 3716 },
+  { sector = "Consumer", low = 100, high = 999 },
+  { sector = "Consumer", low = 2000, high = 2399 },
+  { sector = "Consumer", low = 2500, high = 2599 },
+  { sector = "Consumer", low = 3100, high = 3199 },
+  { sector = "Consumer", low = 3940, high = 3949 },
+  { sector = "Consumer", low = 5200, high = 5999 },
+  { sector = "Consumer", low = 7000, high = 7299 },
+  { sector = "Consumer", low = 7900, high = 7999 },
+  # Communications and media
+  { sector = "Communications", low = 2700, high = 2799 },
+  { sector = "Communications", low = 4800, high = 4899 },
+  { sector = "Communications", low = 7800, high = 7899 },
+  # Utilities, financials
+  { sector = "Utilities", low = 4900, high = 4999 },
+  { sector = "Financials", low = 6000, high = 6799 },
+  # Materials
+  { sector = "Materials", low = 1000, high = 1299 },
+  { sector = "Materials", low = 1400, high = 1499 },
+  { sector = "Materials", low = 2400, high = 2499 },
+  { sector = "Materials", low = 2600, high = 2699 },
+  { sector = "Materials", low = 2800, high = 2899 },
+  { sector = "Materials", low = 3200, high = 3399 },
+  # Industrials (everything else in construction, machinery, transport, wholesale, services)
+  { sector = "Industrials", low = 1500, high = 1799 },
+  { sector = "Industrials", low = 3400, high = 3999 },
+  { sector = "Industrials", low = 4000, high = 4799 },
+  { sector = "Industrials", low = 5000, high = 5199 },
+  { sector = "Industrials", low = 7300, high = 7399 },
+  { sector = "Industrials", low = 8100, high = 8999 },
+]

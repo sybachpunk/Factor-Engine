@@ -1,0 +1,12 @@
+{
+  "risk_months": 176,
+  "risk_start": "2012-02",
+  "risk_end": "2026-09",
+  "median_stocks": 407,
+  "bias_factor_equal_weight": 1.093,
+  "bias_factor_random_long_only": 1.068,
+  "bias_factor_random_long_short": 0.961,
+  "bias_ledoit_wolf_equal_weight": 1.154,
+  "bias_ledoit_wolf_random_long_only": 1.121,
+  "bias_ledoit_wolf_random_long_short": 0.988
+}

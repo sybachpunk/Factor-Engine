@@ -1,0 +1,22 @@
+# Environment and build
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Test and profiling caches
+.pytest_cache/
+.hypothesis/
+*.prof
+
+# Downloaded data (over 1 GB once SEC filings are loaded) and partial downloads.
+# Anchored to the repo root: an unanchored "data/" would also hide src/factors/data/.
+/data/
+*.part
+
+# Local secrets and editor settings
+.env
+.claude/
+.vscode/

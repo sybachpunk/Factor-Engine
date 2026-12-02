@@ -1,0 +1,23 @@
+# Live backtest settings (Phase 7). All values are monthly unless noted.
+# These are modelling choices, stated up front; they were not tuned on results.
+
+[risk]
+window_months = 60     # estimation window for exposures, factor covariance, specific risk
+min_stocks = 50        # skip a month with fewer stocks that have a full window
+
+[signal]
+# Expected return per stock = ic * residual volatility * composite score
+# (Grinold's "alpha = IC x volatility x score"). The composite averages the
+# z-scores below, signed, using only signals that at least min_coverage of
+# the month's stocks have.
+ic = 0.03
+min_coverage = 0.5
+signs = { book_to_market = 1, momentum = 1, operating_profitability = 1, investment = -1, quality = 1 }
+
+[optimizer]
+lambda_risk = 1.0
+lambda_turnover = 0.001   # equal to the 10 bps cost per dollar traded
+position_cap = 0.02
+gross_cap = 1.6
+cost_bps = 10.0
+sector_neutral = true     # used when sector data exists (needs SEC filings)

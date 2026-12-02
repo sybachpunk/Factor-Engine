@@ -1,0 +1,55 @@
+# Data-layer settings. Paths are relative to the repo root unless absolute.
+# Set FACTOR_DATA_DIR to keep downloads out of cloud-synced folders: the SEC
+# bulk companyfacts file alone is over a gigabyte.
+
+[paths]
+data_dir = "data"
+reports_dir = "reports"
+
+[dates]
+# Prices start here (momentum needs 12 months of history). XBRL fundamentals
+# only exist from about 2009-2011, so fundamental factors start later.
+start = "2007-01-01"
+
+[universe]
+# fja05680/sp500, MIT License. Each row: a date and the full member list from then on.
+membership_url = "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components%20%26%20Changes%20(Updated).csv"
+# Optional hand-checked ticker -> CIK mappings for names the SEC ticker file
+# no longer lists (delisted or renamed). Columns: ticker,cik,source
+cik_overrides = "config/cik_overrides.csv"
+
+[edgar]
+bulk_url = "https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip"
+company_url = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
+tickers_url = "https://www.sec.gov/files/company_tickers.json"
+# "bulk" downloads one zip for every filer; "api" makes one call per company.
+source = "bulk"
+rate_per_second = 8.0
+forms = ["10-K", "10-K/A", "10-Q", "10-Q/A"]
+tags = [
+  "us-gaap:Assets",
+  "us-gaap:Liabilities",
+  "us-gaap:StockholdersEquity",
+  "us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+  "us-gaap:PreferredStockValue",
+  "us-gaap:Revenues",
+  "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+  "us-gaap:SalesRevenueNet",
+  "us-gaap:CostOfRevenue",
+  "us-gaap:CostOfGoodsAndServicesSold",
+  "us-gaap:GrossProfit",
+  "us-gaap:SellingGeneralAndAdministrativeExpense",
+  "us-gaap:InterestExpense",
+  "us-gaap:OperatingIncomeLoss",
+  "us-gaap:NetIncomeLoss",
+  "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+  "us-gaap:CommonStockSharesOutstanding",
+  "dei:EntityCommonStockSharesOutstanding",
+]
+
+[french]
+five_factor_url = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip"
+momentum_url = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_CSV.zip"
+
+[prices]
+batch_size = 50

@@ -1,0 +1,7 @@
+model,portfolio,forecasts,months,bias,band_low,band_high,within_band
+factor,equal_weight,176,176,1.0928,0.8934,1.1066,True
+ledoit_wolf,equal_weight,176,176,1.1536,0.8934,1.1066,False
+factor,random_long_only,3520,176,1.0679,0.8934,1.1066,True
+ledoit_wolf,random_long_only,3520,176,1.1206,0.8934,1.1066,False
+factor,random_long_short,3520,176,0.9608,0.8934,1.1066,True
+ledoit_wolf,random_long_short,3520,176,0.9878,0.8934,1.1066,True
